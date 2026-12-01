@@ -1,0 +1,58 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32 Live Weather Monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 { margin-bottom: 5px; color: #38bdf8; }
+    .subtitle { color: #94a3b8; margin-bottom: 25px; font-size: 14px; }
+    .cards {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 25px 40px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+      min-width: 180px;
+    }
+    .card h3 { margin: 0; font-size: 16px; color: #94a3b8; }
+    .value { font-size: 42px; font-weight: bold; margin: 10px 0; }
+    .temp { color: #f97316; }
+    .hum { color: #06b6d4; }
+    .chart-box {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 14px;
+      width: 90%;
+      max-width: 750px;
+      box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>ESP32 Live Environment Monitor</h1>
+  <div class="subtitle" id="lastUpdate">Loading live data...</div>
+
+  <div class="cards">
+    <div class="card">
+      <h3>TEMPERATURE</h3>
+      <div class="value
