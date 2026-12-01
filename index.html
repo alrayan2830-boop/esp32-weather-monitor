@@ -1,0 +1,157 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>ESP32 Live Weather Monitor</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+      background: #0f172a;
+      color: #f8fafc;
+      margin: 0;
+      padding: 20px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+    }
+    h1 {
+      margin-bottom: 5px;
+      color: #38bdf8;
+      text-align: center;
+    }
+    .subtitle {
+      color: #94a3b8;
+      margin-bottom: 25px;
+      font-size: 14px;
+      text-align: center;
+    }
+    .cards {
+      display: flex;
+      gap: 20px;
+      flex-wrap: wrap;
+      justify-content: center;
+      margin-bottom: 30px;
+    }
+    .card {
+      background: #1e293b;
+      border-radius: 14px;
+      padding: 25px 40px;
+      text-align: center;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+      min-width: 180px;
+    }
+    .card h3 {
+      margin: 0;
+      font-size: 16px;
+      color: #94a3b8;
+    }
+    .value {
+      font-size: 42px;
+      font-weight: bold;
+      margin: 10px 0;
+    }
+    .temp {
+      color: #f97316;
+    }
+    .hum {
+      color: #06b6d4;
+    }
+    .chart-box {
+      background: #1e293b;
+      padding: 20px;
+      border-radius: 14px;
+      width: 90%;
+      max-width: 750px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.3);
+    }
+  </style>
+</head>
+<body>
+
+  <h1>ESP32 Live Environment Monitor</h1>
+  <div class="subtitle" id="lastUpdate">Loading live data...</div>
+
+  <div class="cards">
+    <div class="card">
+      <h3>TEMPERATURE</h3>
+      <div class="value temp" id="tempVal">-- °C</div>
+    </div>
+    <div class="card">
+      <h3>HUMIDITY</h3>
+      <div class="value hum" id="humVal">-- %</div>
+    </div>
+  </div>
+
+  <div class="chart-box">
+    <canvas id="sensorChart"></canvas>
+  </div>
+
+  <script>
+    const SCRIPT_URL = "https://script.google.com/macros/s/AKfycbx4yREbR_9UE7m9Pay7JGUkVKJ__rrwc1JtBq_LBL93nlWKEjQCglJtP8qfTkcp9TAJ/exec";
+
+    const ctx = document.getElementById('sensorChart').getContext('2d');
+    const sensorChart = new Chart(ctx, {
+      type: 'line',
+      data: {
+        labels: [],
+        datasets: [
+          {
+            label: 'Temperature (°C)',
+            data: [],
+            borderColor: '#f97316',
+            backgroundColor: 'rgba(249, 115, 22, 0.2)',
+            tension: 0.3
+          },
+          {
+            label: 'Humidity (%)',
+            data: [],
+            borderColor: '#06b6d4',
+            backgroundColor: 'rgba(6, 182, 212, 0.2)',
+            tension: 0.3
+          }
+        ]
+      },
+      options: {
+        responsive: true,
+        plugins: {
+          legend: {
+            labels: { color: '#f8fafc' }
+          }
+        },
+        scales: {
+          x: {
+            ticks: { color: '#94a3b8' }
+          },
+          y: {
+            ticks: { color: '#94a3b8' }
+          }
+        }
+      }
+    });
+
+    async function fetchSensorData() {
+      try {
+        const res = await fetch(SCRIPT_URL);
+        const data = await res.json();
+
+        document.getElementById('tempVal').innerText = data.latest.temperature + " °C";
+        document.getElementById('humVal').innerText = data.latest.humidity + " %";
+        document.getElementById('lastUpdate').innerText = "Last Updated: " + data.latest.time;
+
+        sensorChart.data.labels = data.history.map(item => item.time);
+        sensorChart.data.datasets[0].data = data.history.map(item => item.temperature);
+        sensorChart.data.datasets[1].data = data.history.map(item => item.humidity);
+        sensorChart.update();
+      } catch (err) {
+        console.error("Error fetching data:", err);
+      }
+    }
+
+    fetchSensorData();
+    setInterval(fetchSensorData, 10000);
+  </script>
+
+</body>
+</html>
